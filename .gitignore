@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+release/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.kiro/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Test coverage
+coverage/
+
+# App data (for development)
+app-data/
+
+# Temporary files
+cloudcode/
+*.tmp
+*.temp
+
+# Optional: 如果不想公开收款码，取消下面的注释
+# public/wechat-qr.png
+# public/alipay-qr.png

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百译阅读器 - AI驱动的智能双语阅读器</title>
+  <meta name="description" content="百译阅读器是一款AI驱动的智能双语EPUB阅读器，支持实时翻译、划词查询、速读模式等功能，让外语阅读变得轻松愉快。">
+  <meta name="keywords" content="EPUB阅读器,双语阅读,AI翻译,电子书,外语学习">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #10b981;
+      --bg-dark: #0f172a;
+      --bg-light: #f8fafc;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      line-height: 1.6;
+      color: var(--text-dark);
+    }
+    
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    
+    .logo-icon {
+      width: 2rem;
+      height: 2rem;
+      object-fit: contain;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    
+    .nav-links a {
+      color: var(--text-dark);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+    
+    .lang-switcher {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .lang-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      font-size: 0.9rem;
+    }
+    
+    .lang-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .lang-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 6rem 2rem 4rem;
+    }
+    
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    
+    .hero-text h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+    
+    .hero-text h1 span {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .hero-text p {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 2rem;
+    }
+    
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      border-radius: 0.75rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .hero-image {
+      position: relative;
+    }
+    
+    .hero-image img {
+      width: 100%;
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    
+    .hero-badge {
+      position: absolute;
+      top: -1rem;
+      right: -1rem;
+      background: var(--secondary);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    /* Features Section */
+    .features {
+      padding: 6rem 2rem;
+      background: var(--bg-light);
+    }
+    
+    .section-title {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    
+    .section-title h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    
+    .section-title p {
+      font-size: 1.2rem;
+      color: var(--text-light);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .features-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    
+    .feature-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .feature-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .feature-card p {
+      color: var(--text-light);
+    }
+    
+    /* How it works */
+    .how-it-works {
+      padding: 6rem 2rem;
+      background: white;
+    }
+    
+    .steps {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+    
+    .step {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+    }
+    
+    .step-number {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    
+    .step-content h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .step-content p {
+      color: var(--text-light);
+      font-size: 1.1rem;
+    }
+    
+    /* Pricing */
+    .pricing {
+      padding: 6rem 2rem;
+      background: var(--bg-dark);
+      color: white;
+    }
+    
+    .pricing .section-title h2 {
+      color: white;
+    }
+    
+    .pricing .section-title p {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .pricing-cards {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+    
+    .pricing-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 2.5rem;
+      text-align: center;
+    }
+    
+    .pricing-card.featured {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border: none;
+      transform: scale(1.05);
+    }
+    
+    .pricing-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .pricing-card .price {
+      font-size: 3rem;
+      font-weight: 700;
+      margin: 1rem 0;
+    }
+    
+    .pricing-card .price span {
+      font-size: 1rem;
+      font-weight: 400;
+      opacity: 0.7;
+    }
+    
+    .pricing-card ul {
+      list-style: none;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .pricing-card li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .pricing-card li::before {
+      content: "✓";
+      color: var(--secondary);
+    }
+    
+    .pricing-card.featured li::before {
+      color: #fbbf24;
+    }
+    
+    /* Download Section */
+    .download {
+      padding: 6rem 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      text-align: center;
+      color: white;
+    }
+    
+    .download h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .download p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+    }
+    
+    .download-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2rem;
+      background: white;
+      color: var(--text-dark);
+      border-radius: 0.75rem;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .download-btn .icon {
+      font-size: 1.5rem;
+    }
+    
+    .download-info {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+    
+    /* Footer */
+    footer {
+      background: var(--bg-dark);
+      color: white;
+      padding: 3rem 2rem;
+    }
+    
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    
+    .footer-links a:hover {
+      color: white;
+    }
+    
+    .footer-contact {
+      text-align: right;
+    }
+    
+    .footer-contact p {
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 968px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      
+      .hero-text h1 {
+        font-size: 2.5rem;
+      }
+      
+      .hero-buttons {
+        justify-content: center;
+      }
+      
+      .hero-image {
+        order: -1;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+      }
+      
+      .pricing-cards {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+      }
+      
+      .pricing-card.featured {
+        transform: none;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      .hero-text h1 {
+        font-size: 2rem;
+      }
+      
+      .step {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .step-number {
+        margin: 0 auto;
+      }
+      
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .footer-contact {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <nav>
+      <a href="#" class="logo">
+        <img src="icon.png" alt="百译阅读器" class="logo-icon">
+        百译阅读器
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">功能特性</a></li>
+        <li><a href="#how-it-works">使用方法</a></li>
+
+        <li><a href="#download">下载</a></li>
+      </ul>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">English</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1>AI驱动的<span>智能双语</span>阅读器</h1>
+        <p>让外语阅读变得轻松愉快。实时AI翻译、划词查询、速读模式，一站式解决外语阅读难题。</p>
+        <div class="hero-buttons">
+          <a href="#download" class="btn btn-primary">
+            ⬇️ 免费下载
+          </a>
+          <a href="#features" class="btn btn-secondary">
+            了解更多 →
+          </a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="1.png" alt="百译阅读器界面截图">
+        <span class="hero-badge">✨ 完全免费</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="section-title">
+      <h2>强大功能，为阅读而生</h2>
+      <p>集成多种AI能力，打造最佳外语阅读体验</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI 实时翻译</h3>
+        <p>支持 DeepSeek、通义千问、OpenAI、Ollama 等多种AI引擎，逐句精准翻译。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📖</div>
+        <h3>双栏对照阅读</h3>
+        <p>原文译文左右对照，点击句子自动同步定位，阅读学习两不误。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>划词查询</h3>
+        <p>选中单词即可查询释义，AI结合上下文给出精准解释，支持保存到生词本。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>速读模式</h3>
+        <p>AI智能提取章节要点，快速了解内容梗概，提升阅读效率。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✨</div>
+        <h3>AI 导读</h3>
+        <p>开始阅读前，AI为你生成章节导读，帮助理解背景和要点。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>笔记管理</h3>
+        <p>生词本、摘抄、书签一应俱全，支持导出为 Markdown 格式。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="section-title">
+      <h2>三步开始阅读</h2>
+      <p>简单配置，即刻享受智能阅读体验</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h3>下载安装</h3>
+          <p>下载安装包，一键安装到你的电脑。支持 Windows 系统，Mac 版本即将推出。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>配置翻译引擎</h3>
+          <p>选择你喜欢的AI翻译引擎，填入API密钥。推荐使用 DeepSeek，性价比超高。也可以使用云翻译服务，开箱即用。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h3>导入书籍开始阅读</h3>
+          <p>导入你的 EPUB 电子书，选择章节开始阅读。AI会自动翻译，你只需专注于阅读。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Download -->
+  <section class="download" id="download">
+    <h2>立即下载，开启智能阅读之旅</h2>
+    <p>完全免费，无广告，无捆绑软件</p>
+    <div class="download-buttons">
+      <a href="https://github.com/your-repo/releases/latest/download/百译阅读器-Setup.exe" class="download-btn">
+        <span class="icon">🪟</span>
+        <div>
+          <div style="font-size: 0.8rem; opacity: 0.7;">下载 Windows 版</div>
+          <div>百译阅读器 v1.0.0</div>
+        </div>
+      </a>
+    </div>
+    <p class="download-info">
+      系统要求：Windows 10 及以上 | 文件大小：约 85MB
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <a href="#" class="logo" style="color: white;">
+          <img src="icon.png" alt="百译阅读器" class="logo-icon">
+          百译阅读器
+        </a>
+        <p style="margin-top: 0.5rem; opacity: 0.7;">AI驱动的智能双语阅读器</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features">功能特性</a>
+        <a href="https://github.com/your-repo" target="_blank">GitHub</a>
+      </div>
+      <div class="footer-contact">
+        <p>联系我们</p>
+        <p>QQ: 1048944652</p>
+      </div>
+    </div>
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 2rem; padding-top: 2rem; text-align: center; opacity: 0.7; font-size: 0.9rem;">
+      <p>© 2024 百译阅读器。版权所有。本软件完全免费，欢迎大家使用。</p>
+    </div>
+  </footer>
+
+  <script>
+    // 多语言内容
+    const translations = {
+      zh: {
+        'nav-features': '功能特性',
+        'nav-how': '使用方法',
+        'nav-download': '下载',
+        'hero-title': 'AI驱动的<span>智能双语</span>阅读器',
+        'hero-desc': '让外语阅读变得轻松愉快。实时AI翻译、划词查询、速读模式，一站式解决外语阅读难题。',
+        'btn-download': '⬇️ 免费下载',
+        'btn-more': '了解更多 →',
+        'badge': '✨ 完全免费',
+        'features-title': '强大功能，为阅读而生',
+        'features-desc': '集成多种AI能力，打造最佳外语阅读体验',
+        'feature1-title': 'AI 实时翻译',
+        'feature1-desc': '支持 DeepSeek、通义千问、OpenAI、Ollama 等多种AI引擎，逐句精准翻译。',
+        'feature2-title': '双栏对照阅读',
+        'feature2-desc': '原文译文左右对照，点击句子自动同步定位，阅读学习两不误。',
+        'feature3-title': '划词查询',
+        'feature3-desc': '选中单词即可查询释义，AI结合上下文给出精准解释，支持保存到生词本。',
+        'feature4-title': '速读模式',
+        'feature4-desc': 'AI智能提取章节要点，快速了解内容梗概，提升阅读效率。',
+        'feature5-title': 'AI 导读',
+        'feature5-desc': '开始阅读前，AI为你生成章节导读，帮助理解背景和要点。',
+        'feature6-title': '笔记管理',
+        'feature6-desc': '生词本、摘抄、书签一应俱全，支持导出为 Markdown 格式。',
+        'how-title': '三步开始阅读',
+        'how-desc': '简单配置，即刻享受智能阅读体验',
+        'step1-title': '下载安装',
+        'step1-desc': '下载安装包，一键安装到你的电脑。支持 Windows 系统，Mac 版本即将推出。',
+        'step2-title': '配置翻译引擎',
+        'step2-desc': '选择你喜欢的AI翻译引擎，填入API密钥。推荐使用 DeepSeek，性价比超高。也可以使用云翻译服务，开箱即用。',
+        'step3-title': '导入书籍开始阅读',
+        'step3-desc': '导入你的 EPUB 电子书，选择章节开始阅读。AI会自动翻译，你只需专注于阅读。',
+        'download-title': '立即下载，开启智能阅读之旅',
+        'download-desc': '完全免费，无广告，无捆绑软件',
+        'download-btn': '🪟 下载 Windows 版',
+        'download-version': '百译阅读器 v1.0.0',
+        'download-info': '系统要求：Windows 10 及以上 | 文件大小：约 85MB',
+        'footer-desc': 'AI驱动的智能双语阅读器',
+        'footer-contact': '联系我们',
+        'footer-copyright': '© 2024 百译阅读器。版权所有。本软件完全免费，欢迎大家使用。'
+      },
+      en: {
+        'nav-features': 'Features',
+        'nav-how': 'How to Use',
+        'nav-download': 'Download',
+        'hero-title': 'AI-Powered <span>Intelligent Bilingual</span> Reader',
+        'hero-desc': 'Make foreign language reading easy and enjoyable. Real-time AI translation, word lookup, speed reading mode - a one-stop solution for foreign language reading.',
+        'btn-download': '⬇️ Download Free',
+        'btn-more': 'Learn More →',
+        'badge': '✨ Completely Free',
+        'features-title': 'Powerful Features for Reading',
+        'features-desc': 'Integrated with multiple AI capabilities for the best foreign language reading experience',
+        'feature1-title': 'AI Real-time Translation',
+        'feature1-desc': 'Support for multiple AI engines including DeepSeek, Qwen, OpenAI, Ollama, with accurate sentence-by-sentence translation.',
+        'feature2-title': 'Bilingual Side-by-side Reading',
+        'feature2-desc': 'Original and translation displayed side by side. Click on sentences for automatic synchronization. Learn while reading.',
+        'feature3-title': 'Word Lookup',
+        'feature3-desc': 'Select any word to look up definitions. AI provides accurate explanations based on context. Save to vocabulary notebook.',
+        'feature4-title': 'Speed Reading Mode',
+        'feature4-desc': 'AI intelligently extracts chapter key points for quick content overview and improved reading efficiency.',
+        'feature5-title': 'AI Chapter Guide',
+        'feature5-desc': 'Before reading, AI generates chapter guides to help you understand background and key points.',
+        'feature6-title': 'Note Management',
+        'feature6-desc': 'Vocabulary notebook, excerpts, bookmarks all included. Export to Markdown format.',
+        'how-title': 'Get Started in 3 Steps',
+        'how-desc': 'Simple setup for instant intelligent reading experience',
+        'step1-title': 'Download & Install',
+        'step1-desc': 'Download the installer and install on your computer with one click. Windows supported. Mac version coming soon.',
+        'step2-title': 'Configure Translation Engine',
+        'step2-desc': 'Choose your preferred AI translation engine and enter your API key. DeepSeek recommended for best value. Or use cloud translation service for out-of-the-box experience.',
+        'step3-title': 'Import Books and Start Reading',
+        'step3-desc': 'Import your EPUB e-books and select chapters to start reading. AI translates automatically. Just focus on reading.',
+        'download-title': 'Download Now and Start Your Intelligent Reading Journey',
+        'download-desc': 'Completely free, no ads, no bundled software',
+        'download-btn': '🪟 Download Windows Version',
+        'download-version': 'Baiyi Reader v1.0.0',
+        'download-info': 'System Requirements: Windows 10 and above | File Size: ~85MB',
+        'footer-desc': 'AI-powered intelligent bilingual reader',
+        'footer-contact': 'Contact Us',
+        'footer-copyright': '© 2024 Baiyi Reader. All rights reserved. This software is completely free for everyone to use.'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    // 语言切换函数
+    function switchLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+      
+      // 更新按钮状态
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.lang === lang) {
+          btn.classList.add('active');
+        }
+      });
+      
+      // 更新页面内容
+      updatePageContent(lang);
+    }
+
+    // 更新页面内容
+    function updatePageContent(lang) {
+      const t = translations[lang];
+      
+      // 导航
+      document.querySelectorAll('.nav-links a').forEach((el, i) => {
+        const keys = ['nav-features', 'nav-how', 'nav-download'];
+        if (keys[i]) el.textContent = t[keys[i]];
+      });
+      
+      // Hero 部分
+      document.querySelector('.hero-text h1').innerHTML = t['hero-title'];
+      document.querySelector('.hero-text > p').textContent = t['hero-desc'];
+      document.querySelectorAll('.hero-buttons .btn')[0].textContent = t['btn-download'];
+      document.querySelectorAll('.hero-buttons .btn')[1].textContent = t['btn-more'];
+      document.querySelector('.hero-badge').textContent = t['badge'];
+      
+      // Features 部分
+      document.querySelector('.features .section-title h2').textContent = t['features-title'];
+      document.querySelector('.features .section-title p').textContent = t['features-desc'];
+      
+      const featureCards = document.querySelectorAll('.feature-card');
+      const featureKeys = [
+        ['feature1-title', 'feature1-desc'],
+        ['feature2-title', 'feature2-desc'],
+        ['feature3-title', 'feature3-desc'],
+        ['feature4-title', 'feature4-desc'],
+        ['feature5-title', 'feature5-desc'],
+        ['feature6-title', 'feature6-desc']
+      ];
+      
+      featureCards.forEach((card, i) => {
+        card.querySelector('h3').textContent = t[featureKeys[i][0]];
+        card.querySelector('p').textContent = t[featureKeys[i][1]];
+      });
+      
+      // How it works 部分
+      document.querySelector('.how-it-works .section-title h2').textContent = t['how-title'];
+      document.querySelector('.how-it-works .section-title p').textContent = t['how-desc'];
+      
+      const steps = document.querySelectorAll('.step');
+      const stepKeys = [
+        ['step1-title', 'step1-desc'],
+        ['step2-title', 'step2-desc'],
+        ['step3-title', 'step3-desc']
+      ];
+      
+      steps.forEach((step, i) => {
+        step.querySelector('h3').textContent = t[stepKeys[i][0]];
+        step.querySelector('p').textContent = t[stepKeys[i][1]];
+      });
+      
+      // Download 部分
+      document.querySelector('.download h2').textContent = t['download-title'];
+      document.querySelector('.download > p').textContent = t['download-desc'];
+      const downloadBtn = document.querySelector('.download-btn');
+      downloadBtn.querySelector('div:last-child > div:first-child').textContent = t['download-btn'];
+      downloadBtn.querySelector('div:last-child > div:last-child').textContent = t['download-version'];
+      document.querySelector('.download-info').textContent = t['download-info'];
+      
+      // Footer
+      document.querySelector('.footer-contact').parentElement.querySelector('p:last-child').textContent = t['footer-contact'];
+      document.querySelector('.footer-contact p:last-child').textContent = t['footer-contact'];
+      document.querySelector('footer > div:last-child p').textContent = t['footer-copyright'];
+    }
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('lang') || 'zh';
+      switchLanguage(savedLang);
+      
+      // 语言按钮事件
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchLanguage(btn.dataset.lang);
+        });
+      });
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+    
+    // Header background on scroll
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+      } else {
+        header.style.boxShadow = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
